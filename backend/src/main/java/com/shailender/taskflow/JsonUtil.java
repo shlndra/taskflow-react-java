@@ -1,15 +1,19 @@
 package com.shailender.taskflow;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Minimal zero-dependency JSON helpers for flat Task payloads.
+ * Minimal zero-dependency JSON helpers for flat Task objects and arrays.
  */
 public final class JsonUtil {
-    private static final Pattern STRING_FIELD = Pattern.compile("\"([a-zA-Z0-9_]+)\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"");
+    private static final Pattern STRING_FIELD =
+            Pattern.compile("\"([a-zA-Z0-9_]+)\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\])*)\"");
+    private static final Pattern OBJECT_BLOCK = Pattern.compile("\\{[^{}]*}");
 
     private JsonUtil() {}
 
@@ -73,5 +77,15 @@ public final class JsonUtil {
             map.put(m.group(1), unescape(m.group(2)));
         }
         return map;
+    }
+
+    public static List<Map<String, String>> parseFlatArray(String json) {
+        List<Map<String, String>> out = new ArrayList<>();
+        if (json == null || json.isBlank()) return out;
+        Matcher m = OBJECT_BLOCK.matcher(json);
+        while (m.find()) {
+            out.add(parseFlatObject(m.group()));
+        }
+        return out;
     }
 }

@@ -1,51 +1,49 @@
-# TaskFlow — React + Java Full-Stack Task Board
+# TaskFlow
 
-A clean, zero-bloat full-stack task management app pairing a **Java HTTP REST API** (pure JDK, zero external JAR dependencies) with a **React 19 + Vite** frontend.
+Lightweight engineering issue tracker built with a **zero-dependency Java HTTP REST API** (`com.sun.net.httpserver.HttpServer`) and a **React 19 + Vite** workspace featuring Kanban drag-and-drop, list view, filtering, keyboard shortcuts, and a live request inspector.
 
-## Connected Files
+## Key Files
 
-| Layer | File | Role |
-| --- | --- | --- |
-| Java REST Controller | `backend/src/main/java/com/shailender/taskflow/TaskController.java` | Serves `GET /api/health`, `GET/POST /api/tasks`, `GET/PATCH/PUT/DELETE /api/tasks/{id}` with CORS |
-| React Component | `frontend/src/components/TaskBoard.jsx` | Fetches, creates, cycles status, filters, and deletes tasks via `/api/tasks` |
-| Supporting Java Classes | `TaskFlowServer.java`, `TaskStore.java`, `Task.java`, `JsonUtil.java` | HTTP server entrypoint, thread-safe repository, model, JSON escaping/parsing |
+- **`backend/src/main/java/com/shailender/taskflow/TaskController.java`** — REST handler for `/api/health`, `/api/metrics`, and `/api/tasks` CRUD with CORS, query filtering (`status`, `label`, `q`), validation, and `X-Response-Time-Ms` headers.
+- **`backend/src/main/java/com/shailender/taskflow/TaskStore.java`** — Thread-safe repository (`ConcurrentHashMap`) with JSON disk persistence (`data/tasks.json`).
+- **`frontend/src/components/TaskBoard.jsx`** — Board and list views, drag-and-drop transitions, slide-over issue inspector, keyboard shortcuts (`C`, `/`, `B`, `Esc`), and direct `fetch()` integration against `TaskController.java`.
 
-## Architecture
+## Local Development
 
-```mermaid
-flowchart LR
-  UI["React UI (TaskBoard.jsx)"] -- "fetch GET/POST/PATCH/DELETE /api/tasks" --> API["Java REST API (TaskController.java)"]
-  API --> Store["TaskStore.java (ConcurrentHashMap)"]
-  API --> JSON["JsonUtil.java & Task.java"]
-```
+Start the Java API (JDK 21/25):
 
-## Run Locally
-
-### 1. Start the Java Backend (JDK 21/25)
 ```bash
 cd backend
 mkdir -p out
 javac -d out src/main/java/com/shailender/taskflow/*.java
 java -cp out com.shailender.taskflow.TaskFlowServer
 ```
-Server runs on `http://localhost:8080` (`GET /api/health`, `GET /api/tasks`).
 
-### 2. Start the React Frontend (Vite proxies `/api` to `:8080`)
+Start the React frontend (Vite proxies `/api` to `http://localhost:8080`):
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open `http://localhost:5173`. The status pill displays **`Live: Connected to TaskController.java (/api/tasks)`**.
 
-### Static Deployment Note (Vercel)
-When the React frontend is deployed alone on Vercel without `VITE_API_URL` pointing to a hosted Java container (`backend/Dockerfile`), `TaskBoard.jsx` clearly displays **Static Preview Mode (`localStorage`)** so visitors can test the UI without broken network calls. Set `VITE_API_URL` to your deployed Java backend URL to connect live.
+## API
 
-## Smoke Test (`curl`)
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/health` | Service status check |
+| `GET` | `/api/metrics` | Issue counts grouped by status |
+| `GET` | `/api/tasks?status=&label=&q=` | List / filter issues |
+| `POST` | `/api/tasks` | Create issue (auto-assigns `TF-xxx` key) |
+| `PATCH` | `/api/tasks/{id}` | Update fields (`title`, `description`, `status`, `priority`, `label`, `assignee`) |
+| `DELETE` | `/api/tasks/{id}` | Remove issue |
+
 ```bash
-curl http://localhost:8080/api/health
-curl http://localhost:8080/api/tasks
-curl -X POST http://localhost:8080/api/tasks \
-  -H "Content-Type: application/json" \
-  -d '{"title":"Verify React + Java link","status":"todo","priority":"high"}'
+curl -s http://localhost:8080/api/metrics
+curl -s "http://localhost:8080/api/tasks?label=eval"
 ```
+
+## Deployment
+
+- **Frontend (Vercel):** Deployed from `frontend/` — automatically falls back to `localStorage` (`local store` indicator) when `VITE_API_URL` is not configured.
+- **Backend (Docker):** Build and run `backend/Dockerfile`, then set `VITE_API_URL` on Vercel to point to the running Java service.

@@ -1,6 +1,7 @@
 node_modules/
 frontend/dist/
 backend/out/
+backend/data/
 *.class
 .DS_Store
 .env
