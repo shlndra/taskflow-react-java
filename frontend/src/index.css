@@ -852,6 +852,7 @@ textarea {
   font-weight: 600;
   line-height: 1.35;
   outline: none;
+  resize: none;
 }
 
 .drawer-title-input:focus {
@@ -934,6 +935,8 @@ textarea {
   font-size: 11px;
   line-height: 1.45;
   overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
   color: var(--ink-2);
 }
 

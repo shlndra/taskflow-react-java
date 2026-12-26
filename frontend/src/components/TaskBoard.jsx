@@ -765,7 +765,11 @@ export default function TaskBoard() {
           <span>
             <kbd className="kbd-sm">B</kbd> view
           </span>
-          <span className="sb-hide-sm">Drag cards across columns to update status</span>
+          <span className="sb-hide-sm">
+            {view === "board"
+              ? "Drag cards across columns to update status"
+              : "Click status icon to advance · click row to inspect"}
+          </span>
         </div>
         <div className="sb-right">
           <span>TaskController.java</span>
@@ -884,8 +888,9 @@ export default function TaskBoard() {
           </div>
 
           <div className="drawer-body">
-            <input
+            <textarea
               className="drawer-title-input"
+              rows={2}
               value={selected.title}
               onChange={(e) => patchTask(selected.id, { title: e.target.value })}
             />
