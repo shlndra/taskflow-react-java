@@ -24,6 +24,7 @@ body,
 #root {
   height: 100%;
   margin: 0;
+  overflow-x: clip;
 }
 
 body {
@@ -355,10 +356,9 @@ textarea {
   flex: 1;
   padding: 16px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(230px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   align-items: start;
-  overflow-x: auto;
 }
 
 .column {
@@ -983,13 +983,160 @@ textarea {
   cursor: pointer;
 }
 
+@media (max-width: 1080px) {
+  .board-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
-  .topbar-center,
+  .topbar {
+    height: auto;
+    min-height: 48px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    column-gap: 8px;
+  }
+  .topbar-center {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .kbd,
   .sb-hide-sm,
   .api-indicator {
     display: none;
   }
+  .drawer {
+    top: 0;
+    width: min(400px, 100vw);
+    z-index: 50;
+  }
+}
+
+@media (max-width: 768px) {
+  .list-surface {
+    margin: 12px;
+    overflow-x: visible;
+  }
+  .list-head {
+    display: none;
+  }
+  .list-row {
+    min-width: 0;
+    grid-template-columns: 24px auto minmax(0, 1fr) auto 22px;
+    grid-template-areas:
+      "status key key age age"
+      "status title title title title"
+      "empty label spacer prio owner";
+    gap: 6px 8px;
+    padding: 12px 14px;
+    align-items: center;
+  }
+  .list-row > .status-trigger {
+    grid-area: status;
+    align-self: start;
+    margin-top: 1px;
+  }
+  .list-row > .issue-key {
+    grid-area: key;
+  }
+  .list-row > .age {
+    grid-area: age;
+    text-align: right;
+  }
+  .list-row > .row-title {
+    grid-area: title;
+    white-space: normal;
+    line-height: 1.38;
+  }
+  .list-row > .label-chip {
+    grid-area: label;
+    justify-self: start;
+  }
+  .list-row > .row-prio {
+    grid-area: prio;
+    justify-self: end;
+  }
+  .list-row > .row-owner {
+    grid-area: owner;
+    justify-self: end;
+  }
+  .statusbar {
+    height: auto;
+    min-height: 36px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sb-left {
+    display: none;
+  }
+  .sb-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 440px) {
+  .crumb-sep,
+  .crumb-ws {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .toolbar {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .label-tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .tab {
+    flex-shrink: 0;
+  }
+  .toolbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
   .board-grid {
-    grid-template-columns: repeat(4, minmax(260px, 1fr));
+    grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 10px;
+    overflow-x: visible;
+  }
+  .column {
+    min-height: 0;
+  }
+  .btn-primary {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .seg-btn {
+    padding: 3px 8px;
+  }
+  .overlay {
+    padding: 16px;
+    align-items: center;
+  }
+  .modal {
+    width: 100%;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+  .modal-fields {
+    grid-template-columns: 1fr;
+  }
+  .drawer {
+    width: 100vw;
+  }
+  .prop-grid {
+    grid-template-columns: 74px minmax(0, 1fr);
   }
 }
