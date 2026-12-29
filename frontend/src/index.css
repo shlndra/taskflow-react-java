@@ -1096,7 +1096,12 @@ textarea {
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     padding-bottom: 2px;
+  }
+  .label-tabs::-webkit-scrollbar {
+    display: none;
   }
   .tab {
     flex-shrink: 0;
